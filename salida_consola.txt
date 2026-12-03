@@ -1,0 +1,161 @@
+
+================================================================================
+1. CARGA DEL DATASET
+================================================================================
+Filas: 6,390,971 | Columnas: 23 | Memoria: 224 MB
+
+Primeras 3 filas (traspuestas: una fila por columna):
+                                                0                    1                    2
+fecha reporte web             2020-12-24 00:00:00  2020-12-24 00:00:00  2020-12-24 00:00:00
+ID de caso                                1556979              1556980              1556981
+Fecha de notificación         2020-12-22 00:00:00  2020-12-19 00:00:00  2020-12-19 00:00:00
+Código DIVIPOLA departamento                   76                   76                   76
+Nombre departamento                         VALLE                VALLE                VALLE
+Código DIVIPOLA municipio                  76,001               76,001               76,001
+Nombre municipio                             CALI                 CALI                 CALI
+Edad                                           67                   66                   68
+Unidad de medida de edad                        1                    1                    1
+Sexo                                            F                    F                    F
+Tipo de contagio                      Comunitaria          Comunitaria          Comunitaria
+Ubicación del caso                           Casa                 Casa                 Casa
+Estado                                       Leve                 Leve                 Leve
+Código ISO del país                           NaN                  NaN                  NaN
+Nombre del país                               NaN                  NaN                  NaN
+Recuperado                             Recuperado           Recuperado           Recuperado
+Fecha de inicio de síntomas   2020-12-21 00:00:00  2020-12-07 00:00:00  2020-12-18 00:00:00
+Fecha de muerte                               NaN                  NaN                  NaN
+Fecha de diagnóstico          2020-12-23 00:00:00  2020-12-23 00:00:00  2020-12-22 00:00:00
+Fecha de recuperación         2021-01-04 00:00:00  2020-12-25 00:00:00  2021-01-01 00:00:00
+Tipo de recuperación                       Tiempo               Tiempo               Tiempo
+Pertenencia étnica                              6                    6                    6
+Nombre del grupo étnico                       NaN                  NaN                  NaN
+
+================================================================================
+PERFIL DE COLUMNAS
+================================================================================
+                              % nulos  valores distintos              ejemplo
+fecha reporte web                0.00                872  2020-12-24 00:00:00
+ID de caso                       0.00            6390971              1556979
+Fecha de notificación            0.00               1413  2020-12-22 00:00:00
+Código DIVIPOLA departamento     0.00                 36                   76
+Nombre departamento              0.00                 41                VALLE
+Código DIVIPOLA municipio        0.00               1121               76,001
+Nombre municipio                 0.00               1057                 CALI
+Edad                             0.00                114                   67
+Unidad de medida de edad         0.00                  5                    1
+Sexo                             0.00                  4                    F
+Tipo de contagio                 0.00                  3          Comunitaria
+Ubicación del caso               0.65                  6                 Casa
+Estado                           0.65                  6                 Leve
+Código ISO del país             99.94                 99                  NaN
+Nombre del país                 99.94                 89                  NaN
+Recuperado                       0.57                  4           Recuperado
+Fecha de inicio de síntomas      7.91               1419  2020-12-21 00:00:00
+Fecha de muerte                 97.11               1391                  NaN
+Fecha de diagnóstico             0.04               1410  2020-12-23 00:00:00
+Fecha de recuperación            2.85                969  2021-01-04 00:00:00
+Tipo de recuperación             2.85                  3               Tiempo
+Pertenencia étnica               0.03                  5                    6
+Nombre del grupo étnico         98.69               1887                  NaN
+
+================================================================================
+DICCIONARIO DE DATOS
+================================================================================
+                                  Columna          Tipo                                              Descripción / rol
+                        fecha reporte web         Fecha              Fecha en que se publicó el caso en el reporte web
+                               ID de caso Identificador              Número único del caso (se excluye de los modelos)
+                    Fecha de notificación         Fecha       Fecha de notificación; se usa para la partición temporal
+        Código DIVIPOLA depto / municipio Identificador                                     Códigos oficiales del DANE
+          Nombre departamento / municipio    Categórica                                             Ubicación del caso
+          Edad y Unidad de medida de edad      Numérica             Edad con su unidad (1 = años, 2 = meses, 3 = días)
+                                     Sexo    Categórica                                                          F o M
+                         Tipo de contagio    Categórica                           Comunitaria, relacionado o importado
+                       Ubicación del caso    Categórica         Casa, hospital, etc. (se elimina: filtra el desenlace)
+                                   Estado    Categórica Gravedad o fallecido (es parte del desenlace: no es predictor)
+                               Recuperado    Categórica             Recuperado, fallecido o activo (fuente del target)
+Fecha de inicio de síntomas / diagnóstico         Fecha                                       Fechas clínicas del caso
+           Fecha de muerte / recuperación         Fecha                                 Desenlace (no son predictores)
+                     Tipo de recuperación    Categórica                      PCR o tiempo (desenlace: no es predictor)
+        Pertenencia étnica / grupo étnico    Categórica                                          Grupo étnico del caso
+             Código ISO / Nombre del país    Categórica                                      Casi vacías (>99 % nulos)
+
+================================================================================
+EDA INICIAL
+================================================================================
+-> figura guardada: figuras/01_nulos_por_columna.png
+IDs duplicados: 0
+Filas iguales salvo el ID: 544,590 (no se borran: son personas distintas con los mismos atributos)
+ID con comas (contados al cargar y ya convertidos a número): 6,389,972
+DIVIPOLA municipio con comas: 6,390,971
+Unidad de edad: {'1': 6357475, '2': 30732, '3': 2762, '5': 1, '4': 1}
+Estado: {'Leve': 6154791, 'Fallecido': 143125, 'leve': 50623, nan: 41268, 'Moderado': 1056, 'Grave': 106, 'LEVE': 2}
+Sexo: {'F': 3417087, 'M': 2973872, 'f': 6, 'm': 6}
+
+================================================================================
+2. LIMPIEZA
+================================================================================
+Filas eliminadas por unidad de edad inválida: 2
+Diagnósticos desde 2020-03-06 hasta 2024-01-16
+Nulos de estado: 41,268 | con fecha de muerte: 41,268
+Edad > 92 (límite IQR): 14,978 | más de 100 años: 779
+Muertes antes del diagnóstico (diagnóstico post mortem): 20,586
+-> figura guardada: figuras/02_atipicos_y_fechas.png
+
+<class 'pandas.DataFrame'>
+RangeIndex: 6390969 entries, 0 to 6390968
+Data columns (total 21 columns):
+ #   Column                 Dtype         
+---  ------                 -----         
+ 0   fecha_reporte_web      datetime64[us]
+ 1   id_caso                int32         
+ 2   fecha_notificacion     datetime64[us]
+ 3   cod_divipola_depto     category      
+ 4   departamento           category      
+ 5   cod_divipola_mpio      category      
+ 6   municipio              category      
+ 7   sexo                   category      
+ 8   tipo_contagio          category      
+ 9   estado                 category      
+ 10  recuperado             category      
+ 11  fecha_inicio_sintomas  datetime64[us]
+ 12  fecha_muerte           datetime64[us]
+ 13  fecha_diagnostico      datetime64[us]
+ 14  fecha_recuperacion     datetime64[us]
+ 15  tipo_recuperacion      category      
+ 16  pertenencia_etnica     category      
+ 17  cod_depto_mapa         category      
+ 18  edad_anios             float32       
+ 19  departamento_mapa      category      
+ 20  es_asintomatico        bool          
+dtypes: bool(1), category(12), datetime64[us](6), float32(1), int32(1)
+memory usage: 432.8 MB
+
+================================================================================
+EFECTO DE LA LIMPIEZA
+================================================================================
+                             Antes          Después
+Filas                    6,390,971        6,390,969
+Columnas                        23               21
+Columnas con nulos              12                4
+Tamaño en disco     1,442 MB (CSV)  89 MB (Parquet)
+
+Categorías antes -> después: {'sexo': '4->2', 'estado': '6->4', 'recuperado': '4->3', 'tipo_recuperacion': '3->2', 'departamento': '41->36', 'municipio': '1057->1039', 'tipo_contagio': '3->3'}
+-> figura guardada: figuras/03_antes_despues_nulos_categorias.png
+
+================================================================================
+TABLA ANTES / DESPUÉS (una fila por corrección)
+================================================================================
+                         Qué se corrigió                                 Variable      Caso de ejemplo        Antes              Después
+               Quitar separador de miles                        cod_divipola_mpio           Recuperado       76,001                76001
+  Código con cero inicial (formato DANE)                        cod_divipola_mpio         Barranquilla        8,001                08001
+                     Texto en mayúsculas                                   estado           Recuperado         Leve                 LEVE
+            Edad en meses llevada a años edad_original + unidad_edad → edad_anios         Bebé (meses)      6 meses             0.5 años
+Nulo que significa muerte por otra causa                                   estado Fallecido otra causa          NaN FALLECIDO_OTRA_CAUSA
+          Nulo que significa 'no aplica'                        tipo_recuperacion      Fallecido COVID          NaN            NO_APLICA
+      Código de etnia traducido a nombre                       pertenencia_etnica         Barranquilla            5           NEGRO_AFRO
+Distrito sumado a su departamento (mapa)         departamento → departamento_mapa         Barranquilla BARRANQUILLA            ATLANTICO
+     Columna eliminada por fuga de datos                           ubicacion_caso      Fallecido COVID    Fallecido          (eliminada)
+  Columna eliminada por estar casi vacía                              nombre_pais           Recuperado          NaN          (eliminada)
+
+Tabla guardada en tabla_antes_despues.csv (se abre en Excel)
+Dataset limpio guardado en covid_colombia_limpio.parquet

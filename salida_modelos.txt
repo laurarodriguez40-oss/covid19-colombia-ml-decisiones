@@ -1,0 +1,142 @@
+Dataset limpio: 6,390,969 casos
+
+================================================================================
+A.1 TARGET Y PARTICIÓN TEMPORAL
+================================================================================
+Casos cerrados: 6,351,696 | letalidad global: 2.25%
+Entrenamiento  2020-03-06 a 2021-07-01 | 1,000,000 casos | letalidad 2.63%
+Validación     2021-07-01 a 2021-12-10 |   635,169 casos | letalidad 2.04%
+Prueba         2021-12-10 a 2024-01-07 | 1,270,340 casos | letalidad 1.04%
+
+================================================================================
+A.2 ENTRENAMIENTO: REGRESIÓN LOGÍSTICA vs. HISTGRADIENTBOOSTING
+================================================================================
+Regresión logística: entrenado
+HistGradientBoosting: entrenado
+
+================================================================================
+A.3 MÉTRICAS EN PRUEBA (clase positiva = fallecido)
+================================================================================
+                                     Accuracy  Precisión  Recall      F1  ROC-AUC  PR-AUC
+Modelo               Umbral                                                              
+Regresión logística  0.50 (0.500)      0.7461     0.0367  0.9259  0.0706   0.9192  0.1661
+                     F1 val (0.913)    0.9550     0.1310  0.5896  0.2143   0.9192  0.1661
+HistGradientBoosting 0.50 (0.500)      0.7350     0.0353  0.9297  0.0681   0.9193  0.1553
+                     F1 val (0.899)    0.9502     0.1228  0.6158  0.2048   0.9193  0.1553
+
+Referencia: PR-AUC de un modelo al azar = letalidad en prueba = 0.0104
+-> figura guardada: figuras/04_curvas_roc_pr.png
+-> figura guardada: figuras/05_matrices_confusion.png
+
+================================================================================
+A.4 INTERPRETACIÓN: ODDS RATIOS DE LA REGRESIÓN LOGÍSTICA
+================================================================================
+Edad: cada 10 años más multiplican el odds de fallecer por 2.67
+Sexo: mujer frente a hombre = 0.49
+Contagio: relacionado frente a comunitario = 0.58
+
+Departamentos frente al promedio, a igual edad y sexo
+Mayor riesgo:
+NORTE SANTANDER    1.85
+CASANARE           1.66
+PUTUMAYO           1.58
+AMAZONAS           1.43
+ARAUCA             1.41
+Menor riesgo:
+BOLIVAR       0.62
+CALDAS        0.66
+BOGOTA        0.69
+RISARALDA     0.70
+SAN ANDRES    0.72
+
+================================================================================
+A.5 USO PARA DECIDIR: RIESGO POR GRUPO DE EDAD Y DEPARTAMENTO
+================================================================================
+             casos  fallecidos_reales  fallecidos_esperados  % de casos  % de fallecidos
+grupo_edad                                                                              
+0-19        140685                133                  13.0        11.0              1.0
+20-39       505181                330                 327.0        40.0              2.0
+40-59       368336               1029                1500.0        29.0              8.0
+60-69       132980               1738                2153.0        10.0             13.0
+70-79        74873               3184                3200.0         6.0             24.0
+80+          48285               6811                6033.0         4.0             52.0
+
+Departamentos con más fallecidos de los esperados por su perfil de edad y sexo (≥ 5.000 casos en prueba):
+                    casos  fallecidos_reales  fallecidos_esperados  exceso_%
+departamento_mapa                                                           
+HUILA               13764                407                 233.0      74.7
+META                17148                316                 185.0      70.8
+TOLIMA              18955                416                 248.1      67.7
+CALDAS              18128                293                 190.7      53.7
+QUINDIO             14271                245                 171.3      43.0
+NARIÑO              17784                383                 276.0      38.8
+RISARALDA           20755                239                 180.8      32.2
+VALLE              150313               2169                1714.1      26.5
+
+================================================================================
+B.1 TABLA DE MUNICIPIOS (una fila por municipio)
+================================================================================
+Municipios con ≥ 500 casos: 499 (97.9% de los casos)
+Variables del K-Means: ['edad_mediana', 'dias_al_50pct', 'pct_pico_30d', 'dias_sintomas_diagnostico'] | letalidad_pct reservada para validar
+       edad_mediana  dias_al_50pct  pct_pico_30d  dias_sintomas_diagnostico  letalidad_pct
+count         499.0          499.0         499.0                      499.0          499.0
+mean           39.2          358.4          21.5                       10.7            3.5
+std             2.8           62.8           6.0                        3.9            1.6
+min            24.0           65.0          10.5                        2.0            0.5
+25%            37.0          331.0          17.3                        7.0            2.3
+50%            39.0          364.0          20.3                       12.0            3.2
+75%            41.0          399.0          24.7                       14.0            4.2
+max            49.0          586.0          46.3                       18.0           10.6
+
+================================================================================
+B.2 ELECCIÓN DE K: CODO Y SILUETA
+================================================================================
+ k  inercia  silueta
+ 2   1587.0    0.228
+ 3   1304.0    0.228
+ 4   1106.0    0.236
+ 5    957.0    0.248
+ 6    883.0    0.233
+ 7    819.0    0.205
+ 8    752.0    0.215
+-> figura guardada: figuras/06_codo_silueta.png
+
+K elegido = 5 | silueta = 0.249
+Estabilidad (ARI frente al modelo original con 5 semillas): [0.976 0.988 0.985 0.982 0.985]
+
+================================================================================
+B.3 PERFIL DE CADA CLÚSTER Y VALIDACIÓN CON LA LETALIDAD
+================================================================================
+         municipios    casos  edad_mediana  dias_al_50pct  pct_pico_30d  dias_sintomas_diagnostico  % casos  letalidad_pct  riesgo_relativo
+cluster                                                                                                                                    
+4               114   192530          42.0          359.0          21.5                       13.5      3.1            4.2              1.9
+3                28    49551          39.5          212.0          22.6                       11.0      0.8            3.8              1.7
+2                67    80297          38.5          350.0          30.7                       13.0      1.3            2.9              1.3
+0               160  1934066          38.0          380.0          18.6                       14.0     30.9            2.4              1.1
+1               130  3998227          39.0          369.0          18.7                        5.0     63.9            2.0              0.9
+
+Ejemplos de municipios por clúster (los de más casos):
+  Clúster 4: FUSAGASUGA (CUNDINAMARCA), CERETE (CORDOBA), CIENAGA (MAGDALENA), SAHAGUN (CORDOBA), LORICA (CORDOBA)
+  Clúster 3: FLORENCIA (CAQUETA), CHAPARRAL (TOLIMA), SAN VICENTE DEL CAGUAN (CAQUETA), TUQUERRES (NARIÑO), LA UNION (ANTIOQUIA)
+  Clúster 2: CHINU (CORDOBA), AGUAZUL (CASANARE), ARJONA (BOLIVAR), TAME (ARAUCA), EL BAGRE (ANTIOQUIA)
+  Clúster 0: CARTAGENA (BOLIVAR), IBAGUE (TOLIMA), SANTA MARTA (MAGDALENA), MANIZALES (CALDAS), CUCUTA (NORTE SANTANDER)
+  Clúster 1: BOGOTA (BOGOTA), MEDELLIN (ANTIOQUIA), CALI (VALLE), BARRANQUILLA (ATLANTICO), BUCARAMANGA (SANTANDER)
+-> figura guardada: figuras/07_clusters_municipios.png
+
+================================================================================
+C. DÍAS ANÓMALOS EN LA SERIE DIARIA (Isolation Forest)
+================================================================================
+Días analizados: 1,412 | anómalos: 29
+                   casos      mm7  razon_vs_mm7
+fecha_diagnostico                              
+2022-01-07         42180  26109.4           1.6
+2022-01-06         40352  22085.9           1.8
+2022-01-12         35609  32624.7           1.1
+2022-01-05         35551  18495.1           1.9
+2022-01-11         35495  32616.4           1.1
+2022-01-13         34791  31830.3           1.1
+2021-06-25         34173  30475.0           1.1
+2021-06-23         33936  29629.6           1.1
+-> figura guardada: figuras/08_anomalias_serie_diaria.png
+
+Listo. Tablas para el dashboard en la carpeta resultados/
