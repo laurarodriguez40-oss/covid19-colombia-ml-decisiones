@@ -1,0 +1,11 @@
+﻿Qué se corrigió,Variable,Caso de ejemplo,Antes,Después
+Quitar separador de miles,cod_divipola_mpio,Recuperado,"76,001",76001
+Código con cero inicial (formato DANE),cod_divipola_mpio,Barranquilla,"8,001",08001
+Texto en mayúsculas,estado,Recuperado,Leve,LEVE
+Edad en meses llevada a años,edad_original + unidad_edad → edad_anios,Bebé (meses),6 meses,0.5 años
+Nulo que significa muerte por otra causa,estado,Fallecido otra causa,NaN,FALLECIDO_OTRA_CAUSA
+Nulo que significa 'no aplica',tipo_recuperacion,Fallecido COVID,NaN,NO_APLICA
+Código de etnia traducido a nombre,pertenencia_etnica,Barranquilla,5,NEGRO_AFRO
+Distrito sumado a su departamento (mapa),departamento → departamento_mapa,Barranquilla,BARRANQUILLA,ATLANTICO
+Columna eliminada por fuga de datos,ubicacion_caso,Fallecido COVID,Fallecido,(eliminada)
+Columna eliminada por estar casi vacía,nombre_pais,Recuperado,NaN,(eliminada)

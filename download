@@ -1,0 +1,11 @@
+# Datos pesados: el CSV original (1,4 GB) y el Parquet se regeneran con los scripts
+Casos_positivos_de_COVID-19_en_Colombia*.csv
+*.zip
+*.parquet
+
+# Entorno virtual y temporales de Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/

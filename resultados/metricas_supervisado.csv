@@ -1,0 +1,5 @@
+Modelo,Umbral,Accuracy,Precisión,Recall,F1,ROC-AUC,PR-AUC
+Regresión logística,0.50 (0.500),0.7461,0.0367,0.9259,0.0706,0.9192,0.1661
+Regresión logística,F1 val (0.913),0.955,0.131,0.5896,0.2143,0.9192,0.1661
+HistGradientBoosting,0.50 (0.500),0.735,0.0353,0.9297,0.0681,0.9193,0.1553
+HistGradientBoosting,F1 val (0.899),0.9502,0.1228,0.6158,0.2048,0.9193,0.1553
