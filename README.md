@@ -48,4 +48,7 @@ Los resultados sirven para estratificar grupos y territorios, no para decidir so
 
 ## Equipo
 
-- *[nombres de los integrantes]*
+- Julian David Campos Torres
+- Andres Felipe Romero Montañez
+- Laura Valentina Rodriguez Mancipe
+
